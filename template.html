@@ -1,0 +1,2630 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Перерождение (Regeneration) — новелла и игра в разработке</title>
+    <meta name="description"
+          content="«Перерождение» — визуальная новелла о втором шансе и 2D RPG на Java/LibGDX по её мотивам. Следи за разработкой прототипа: сюжет, мир, герои, журнал разработки и галерея.">
+    <meta property="og:title" content="Перерождение (Regeneration)">
+    <meta property="og:description"
+          content="Визуальная новелла о втором шансе — и 2D RPG, которая рождается из неё. Прототип в активной разработке.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#0a0c16">
+    <link rel="icon" type="image/png" href="{{A:cat_avatar.png}}">
+    <style>
+        @font-face {
+            font-family: 'Press Start 2P';
+            font-style: normal;
+            font-weight: 400;
+            font-display: swap;
+            src: url({{F:pressstart_cyrillic.woff2}}) format('woff2');
+            unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+        }
+
+        @font-face {
+            font-family: 'Press Start 2P';
+            font-style: normal;
+            font-weight: 400;
+            font-display: swap;
+            src: url({{F:pressstart_latin.woff2}}) format('woff2');
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+        }
+
+        @font-face {
+            font-family: 'Pixelify Sans';
+            font-style: normal;
+            font-weight: 400 700;
+            font-display: swap;
+            src: url({{F:pixelify_cyrillic.woff2}}) format('woff2');
+            unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+        }
+
+        @font-face {
+            font-family: 'Pixelify Sans';
+            font-style: normal;
+            font-weight: 400 700;
+            font-display: swap;
+            src: url({{F:pixelify_latin.woff2}}) format('woff2');
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+        }
+
+        :root {
+            --bg: #0a0c16;
+            --bg2: #101322;
+            --panel: #151a2e;
+            --panel2: #1b2140;
+            --line: #2c3357;
+            --line2: #3d4677;
+            --ink: #e9e7f4;
+            --muted: #9d9ac0;
+            --dim: #6f6c92;
+            --purple: #a78bfa;
+            --violet: #7c5cff;
+            --ember: #ff4d3d;
+            --ember2: #ff8a5c;
+            --gold: #ffd166;
+            --green: #4ade80;
+            --cream: #f2e9d8;
+            --sepia: #c9b8a3;
+            --px: 4px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 84px
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Pixelify Sans', monospace;
+            font-size: 20px;
+            line-height: 1.55;
+            overflow-x: hidden;
+        }
+
+        /* CRT scanlines */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            pointer-events: none;
+            background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(0, 0, 0, .14) 3px 4px);
+            opacity: .5;
+        }
+
+        img {
+            image-rendering: pixelated;
+            max-width: 100%;
+            display: block
+        }
+
+        a {
+            color: var(--purple);
+            text-decoration: none
+        }
+
+        ::selection {
+            background: var(--violet);
+            color: #fff
+        }
+
+        h1, h2, h3, .ps {
+            font-family: 'Press Start 2P', monospace;
+            font-weight: 400;
+            line-height: 1.5
+        }
+
+        .wrap {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0 24px
+        }
+
+        /* pixel border utility */
+        .pxb {
+            position: relative;
+            box-shadow: 0 calc(-1 * var(--px)) 0 0 var(--bxc, var(--line)), 0 var(--px) 0 0 var(--bxc, var(--line)), calc(-1 * var(--px)) 0 0 0 var(--bxc, var(--line)), var(--px) 0 0 0 var(--bxc, var(--line))
+        }
+
+        .pxb2 {
+            --bxc: var(--line2)
+        }
+
+        /* buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            line-height: 1.6;
+            color: var(--ink);
+            background: var(--panel2);
+            border: 0;
+            padding: 16px 22px;
+            --bxc: var(--line2);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc), 0 8px 0 0 rgba(0, 0, 0, .45);
+            transition: transform .08s steps(2), box-shadow .08s steps(2), background .12s;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            transform: translateY(2px);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc), 0 4px 0 0 rgba(0, 0, 0, .45);
+            background: #232b52
+        }
+
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .btn:focus-visible {
+            outline: 3px dashed var(--gold);
+            outline-offset: 6px
+        }
+
+        .btn-ember {
+            --bxc: #8a2318;
+            background: var(--ember);
+            color: #1a0503
+        }
+
+        .btn-ember:hover {
+            background: #ff6a5c
+        }
+
+        .btn-violet {
+            --bxc: #3d2a8a;
+            background: var(--violet);
+            color: #fff
+        }
+
+        .btn-violet:hover {
+            background: #8f73ff
+        }
+
+        .btn-ghost {
+            background: transparent
+        }
+
+        /* header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(10, 12, 22, .94);
+            border-bottom: 4px solid var(--line);
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            height: 72px;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 24px
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--ink)
+        }
+
+        .logo img {
+            width: 34px;
+            height: 34px;
+            cursor: pointer
+        }
+
+        .logo-t {
+            font-family: 'Press Start 2P';
+            font-size: 12px;
+            letter-spacing: 1px
+        }
+
+        .logo-t small {
+            display: block;
+            font-size: 7px;
+            color: var(--purple);
+            margin-top: 5px;
+            letter-spacing: 2px
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 4px;
+            margin-left: auto;
+            align-items: center
+        }
+
+        .nav-links a {
+            font-family: 'Press Start 2P';
+            font-size: 9px;
+            color: var(--muted);
+            padding: 12px 12px;
+            text-transform: uppercase;
+            transition: color .1s
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--gold)
+        }
+
+        .nav-links a.active {
+            box-shadow: 0 4px 0 0 var(--gold)
+        }
+
+        .nav .btn {
+            font-size: 9px;
+            padding: 12px 16px;
+            margin-left: 8px
+        }
+
+        .burger {
+            display: none;
+            margin-left: auto;
+            background: none;
+            border: 0;
+            color: var(--ink);
+            font-family: 'Press Start 2P';
+            font-size: 16px;
+            cursor: pointer;
+            padding: 10px
+        }
+
+        /* hero */
+        .hero {
+            position: relative;
+            min-height: 100svh;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            padding: 120px 0 80px
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0
+        }
+
+        .hero-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 30%
+        }
+
+        .hero-bg::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(10, 12, 22, .72) 0%, rgba(10, 12, 22, .55) 40%, rgba(10, 12, 22, .86) 82%, var(--bg) 100%),
+            radial-gradient(ellipse at 30% 45%, rgba(124, 92, 255, .16), transparent 60%)
+        }
+
+        .hero .wrap {
+            position: relative;
+            z-index: 1;
+            width: 100%
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Press Start 2P';
+            font-size: 9px;
+            color: var(--green);
+            background: rgba(10, 14, 20, .8);
+            padding: 12px 16px;
+            --bxc: #1d4a30;
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            background: var(--green);
+            animation: blink 1.2s steps(2) infinite
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: .15
+            }
+        }
+
+        .hero h1 {
+            font-size: clamp(30px, 6.4vw, 68px);
+            margin: 30px 0 8px;
+            color: var(--cream);
+            text-shadow: 5px 5px 0 var(--violet), 10px 10px 0 rgba(255, 77, 61, .35);
+            letter-spacing: 2px;
+        }
+
+        .hero-sub {
+            font-family: 'Press Start 2P';
+            font-size: clamp(9px, 1.5vw, 13px);
+            color: var(--purple);
+            letter-spacing: 3px;
+            margin-bottom: 26px
+        }
+
+        .hero-lead {
+            max-width: 640px;
+            font-size: 23px;
+            color: #d6d3ea;
+            margin-bottom: 30px
+        }
+
+        .hero-lead b {
+            color: var(--gold);
+            font-weight: 700
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+            margin-bottom: 34px
+        }
+
+        .hero-chips {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 38px
+        }
+
+        .chip {
+            font-family: 'Press Start 2P';
+            font-size: 8px;
+            color: var(--muted);
+            background: rgba(16, 19, 34, .85);
+            padding: 10px 12px;
+            --bxc: var(--line);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc);
+            text-transform: uppercase
+        }
+
+        .chip b {
+            color: var(--ember2)
+        }
+
+        /* VN dialogue box */
+        .vnbox {
+            display: flex;
+            gap: 0;
+            align-items: stretch;
+            max-width: 760px;
+            background: rgba(8, 9, 16, .92);
+            --bxc: var(--line2);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc);
+        }
+
+        .vn-main {
+            flex: 1;
+            padding: 20px 22px 18px;
+            min-height: 132px;
+            position: relative
+        }
+
+        .vn-name {
+            font-family: 'Press Start 2P';
+            font-size: 9px;
+            color: var(--gold);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .vn-text {
+            font-size: 20px;
+            color: #efeef8;
+            min-height: 62px
+        }
+
+        .vn-next {
+            position: absolute;
+            right: 16px;
+            bottom: 10px;
+            color: var(--purple);
+            font-size: 14px;
+            animation: bob 1s steps(2) infinite
+        }
+
+        @keyframes bob {
+            50% {
+                transform: translateY(4px)
+            }
+        }
+
+        .vn-face {
+            width: 118px;
+            flex: none;
+            background: #0d0f1e;
+            border-left: 4px solid var(--line);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            overflow: hidden
+        }
+
+        .vn-face img {
+            width: 104px;
+            height: 104px;
+            object-fit: contain;
+            margin-bottom: 6px
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 18px;
+            background: var(--purple);
+            vertical-align: -2px;
+            animation: blink .8s steps(2) infinite
+        }
+
+        .scroll-hint {
+            position: absolute;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 1;
+            font-family: 'Press Start 2P';
+            font-size: 8px;
+            color: var(--dim);
+            letter-spacing: 2px;
+            animation: bob 1.4s steps(2) infinite;
+            text-transform: uppercase
+        }
+
+        /* sections */
+        section {
+            padding: 96px 0;
+            position: relative
+        }
+
+        .sec-head {
+            margin-bottom: 52px
+        }
+
+        .kicker {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-family: 'Press Start 2P';
+            font-size: 9px;
+            color: var(--ember2);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 20px
+        }
+
+        .kicker::before {
+            content: "";
+            width: 12px;
+            height: 12px;
+            background: var(--ember);
+            box-shadow: 4px 4px 0 rgba(255, 77, 61, .3)
+        }
+
+        .kicker::after {
+            content: "";
+            flex: 1;
+            height: 4px;
+            background: repeating-linear-gradient(90deg, var(--line) 0 12px, transparent 12px 20px)
+        }
+
+        h2 {
+            font-size: clamp(19px, 3.2vw, 30px);
+            color: var(--cream);
+            text-shadow: 4px 4px 0 rgba(124, 92, 255, .45);
+            margin-bottom: 18px;
+            letter-spacing: 1px
+        }
+
+        .sec-lead {
+            max-width: 760px;
+            color: var(--muted);
+            font-size: 21px
+        }
+
+        .sec-lead b {
+            color: var(--ink)
+        }
+
+        /* story */
+        #story {
+            background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%)
+        }
+
+        .story-grid {
+            display: grid;
+            grid-template-columns:1.05fr .95fr;
+            gap: 56px;
+            align-items: start
+        }
+
+        .story-txt p {
+            margin-bottom: 18px;
+            color: #cfccе4
+        }
+
+        .story-txt p {
+            color: #cfccE4
+        }
+
+        .story-txt p b {
+            color: var(--gold);
+            font-weight: 700
+        }
+
+        .feat {
+            display: grid;
+            gap: 14px;
+            margin-top: 28px
+        }
+
+        .feat li {
+            list-style: none;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            background: var(--panel);
+            padding: 16px 18px;
+            --bxc: var(--line);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc);
+            font-size: 18px
+        }
+
+        .feat .ic {
+            flex: none;
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            font-family: 'Press Start 2P';
+            font-size: 11px;
+            background: var(--panel2);
+            color: var(--gold);
+            --bxc: var(--line2);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .frame {
+            background: var(--panel);
+            padding: 14px;
+            --bxc: var(--line2);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .frame img {
+            width: 100%
+        }
+
+        .frame figcaption {
+            font-family: 'Press Start 2P';
+            font-size: 8px;
+            color: var(--dim);
+            padding: 14px 4px 4px;
+            line-height: 1.8;
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .quote {
+            margin-top: 34px;
+            background: var(--panel);
+            border-left: 8px solid var(--violet);
+            padding: 22px 24px;
+            font-size: 20px;
+            color: #dcd9ee
+        }
+
+        .quote em {
+            color: var(--purple);
+            font-style: normal
+        }
+
+        .quote .src {
+            display: block;
+            margin-top: 12px;
+            font-family: 'Press Start 2P';
+            font-size: 8px;
+            color: var(--dim);
+            text-transform: uppercase
+        }
+
+        /* demo */
+        .demo {
+            margin-top: 64px
+        }
+
+        .demo-stage {
+            position: relative;
+            overflow: hidden;
+            --bxc: var(--line2);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc);
+            background: #000
+        }
+
+        .demo-stage > img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: .85
+        }
+
+        .demo-stage::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(5, 6, 12, .15), rgba(5, 6, 12, .55) 78%, rgba(5, 6, 12, .85));
+            pointer-events: none
+        }
+
+        .demo-ui {
+            position: relative;
+            z-index: 1;
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 26px
+        }
+
+        .demo-tag {
+            position: absolute;
+            top: 18px;
+            left: 18px;
+            z-index: 2;
+            font-family: 'Press Start 2P';
+            font-size: 8px;
+            color: var(--gold);
+            background: rgba(8, 9, 16, .85);
+            padding: 10px 12px;
+            --bxc: var(--line);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc);
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .demo .vnbox {
+            max-width: none;
+            cursor: pointer
+        }
+
+        .demo-choices {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 16px
+        }
+
+        .demo-choices .btn {
+            font-size: 9px;
+            padding: 14px 16px;
+            background: rgba(13, 15, 30, .92)
+        }
+
+        .demo-choices .btn:hover {
+            background: var(--violet);
+            color: #fff
+        }
+
+        .demo-hint {
+            font-family: 'Press Start 2P';
+            font-size: 8px;
+            color: var(--dim);
+            margin-top: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        /* world */
+        #world {
+            background: var(--bg2)
+        }
+
+        .map-tabs {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 26px;
+            flex-wrap: wrap
+        }
+
+        .map-tabs .btn {
+            font-size: 9px;
+            padding: 13px 16px
+        }
+
+        .map-tabs .btn.on {
+            --bxc: var(--gold);
+            color: var(--gold)
+        }
+
+        .map-view {
+            position: relative
+        }
+
+        .map-view .frame img {
+            width: 100%
+        }
+
+        .king-grid {
+            display: grid;
+            grid-template-columns:repeat(3, 1fr);
+            gap: 22px;
+            margin-top: 40px
+        }
+
+        .king {
+            background: var(--panel);
+            padding: 18px 20px;
+            --bxc: var(--line);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .king h3 {
+            font-size: 10px;
+            color: var(--gold);
+            margin-bottom: 12px;
+            line-height: 1.7
+        }
+
+        .king p {
+            font-size: 17px;
+            color: var(--muted)
+        }
+
+        .king .swatch {
+            width: 14px;
+            height: 14px;
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: -1px;
+            box-shadow: 2px 2px 0 rgba(0, 0, 0, .4)
+        }
+
+        .balance {
+            display: grid;
+            grid-template-columns:1.1fr .9fr;
+            gap: 40px;
+            margin-top: 64px;
+            align-items: stretch
+        }
+
+        .balance-art {
+            position: relative
+        }
+
+        .balance-art .frame {
+            height: 100%
+        }
+
+        .balance-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .balance-side {
+            display: flex;
+            flex-direction: column;
+            gap: 22px
+        }
+
+        .balance-txt {
+            background: var(--panel);
+            padding: 24px;
+            --bxc: var(--line);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .balance-txt h3 {
+            font-size: 13px;
+            color: var(--cream);
+            margin-bottom: 14px
+        }
+
+        .balance-txt p {
+            color: var(--muted);
+            font-size: 18px
+        }
+
+        .balance-mini {
+            display: grid;
+            grid-template-columns:1fr 1fr;
+            gap: 22px;
+            flex: 1
+        }
+
+        .balance-mini .frame {
+            padding: 10px
+        }
+
+        .balance-mini figcaption {
+            font-size: 7px;
+            padding: 10px 2px 2px
+        }
+
+        /* characters */
+        #characters {
+            background: linear-gradient(180deg, var(--bg2), var(--bg))
+        }
+
+        .char-grid {
+            display: grid;
+            grid-template-columns:repeat(3, 1fr);
+            gap: 30px
+        }
+
+        .char {
+            background: var(--panel);
+            --bxc: var(--line);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc);
+            transition: transform .12s steps(3);
+            display: flex;
+            flex-direction: column
+        }
+
+        .char:hover {
+            transform: translateY(-6px);
+            --bxc: var(--violet)
+        }
+
+        .char-img {
+            height: 270px;
+            overflow: hidden;
+            background: #0d0f1e;
+            border-bottom: 4px solid var(--line);
+            position: relative
+        }
+
+        .char-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center
+        }
+
+        .char-img.center img {
+            object-fit: contain;
+            object-position: center;
+            padding: 18px
+        }
+
+        .char-role {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            font-family: 'Press Start 2P';
+            font-size: 7px;
+            background: rgba(8, 9, 16, .9);
+            color: var(--ember2);
+            padding: 8px 10px;
+            --bxc: var(--line);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc);
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .char-body {
+            padding: 20px 22px 24px;
+            display: flex;
+            flex-direction: column;
+            flex: 1
+        }
+
+        .char h3 {
+            font-size: 12px;
+            color: var(--cream);
+            margin-bottom: 12px
+        }
+
+        .char p {
+            font-size: 17px;
+            color: var(--muted);
+            flex: 1
+        }
+
+        .char .q {
+            margin-top: 16px;
+            font-size: 16px;
+            color: var(--purple);
+            border-top: 4px dotted var(--line);
+            padding-top: 14px
+        }
+
+        .also {
+            margin-top: 44px;
+            background: var(--panel);
+            padding: 24px 26px;
+            --bxc: var(--line);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc);
+            font-size: 18px;
+            color: var(--muted)
+        }
+
+        .also b {
+            color: var(--gold);
+            font-weight: 700
+        }
+
+        .concepts {
+            margin-top: 56px
+        }
+
+        .concepts h3 {
+            font-size: 12px;
+            color: var(--cream);
+            margin-bottom: 8px
+        }
+
+        .concepts .note {
+            color: var(--dim);
+            font-size: 17px;
+            margin-bottom: 24px
+        }
+
+        .strip {
+            display: flex;
+            gap: 22px;
+            overflow-x: auto;
+            padding: 10px 4px 22px;
+            scrollbar-color: var(--violet) var(--panel)
+        }
+
+        .strip::-webkit-scrollbar {
+            height: 12px
+        }
+
+        .strip::-webkit-scrollbar-track {
+            background: var(--panel)
+        }
+
+        .strip::-webkit-scrollbar-thumb {
+            background: var(--violet)
+        }
+
+        .strip figure {
+            flex: none;
+            width: 190px;
+            background: var(--panel);
+            padding: 10px;
+            --bxc: var(--line);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .strip img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            object-position: top
+        }
+
+        .strip figcaption {
+            font-family: 'Press Start 2P';
+            font-size: 7px;
+            color: var(--dim);
+            padding: 12px 2px 2px;
+            line-height: 1.8;
+            text-transform: uppercase
+        }
+
+        /* dev */
+        #dev {
+            background: var(--bg)
+        }
+
+        .status-banner {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: var(--panel);
+            padding: 22px 26px;
+            margin-bottom: 60px;
+            --bxc: #1d4a30;
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .status-banner .ps {
+            font-size: 11px;
+            color: var(--green)
+        }
+
+        .status-banner p {
+            color: var(--muted);
+            font-size: 18px;
+            flex: 1;
+            min-width: 260px
+        }
+
+        .timeline {
+            position: relative;
+            margin: 0 0 70px;
+            padding-left: 34px
+        }
+
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 8px;
+            top: 6px;
+            bottom: 6px;
+            width: 4px;
+            background: repeating-linear-gradient(180deg, var(--line2) 0 10px, transparent 10px 16px)
+        }
+
+        .tl {
+            position: relative;
+            padding: 0 0 34px 22px
+        }
+
+        .tl::before {
+            content: "";
+            position: absolute;
+            left: -34px;
+            top: 4px;
+            width: 16px;
+            height: 16px;
+            background: var(--violet);
+            box-shadow: 0 0 0 4px var(--bg), 4px 4px 0 4px rgba(124, 92, 255, .3)
+        }
+
+        .tl.now::before {
+            background: var(--green);
+            animation: blink 1.2s steps(2) infinite
+        }
+
+        .tl-date {
+            font-family: 'Press Start 2P';
+            font-size: 9px;
+            color: var(--ember2);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .tl h3 {
+            font-size: 12px;
+            color: var(--cream);
+            margin-bottom: 10px
+        }
+
+        .tl p {
+            color: var(--muted);
+            font-size: 18px;
+            max-width: 720px
+        }
+
+        .tl p code {
+            font-family: 'Pixelify Sans';
+            background: var(--panel2);
+            color: var(--gold);
+            padding: 2px 8px
+        }
+
+        .dev-cols {
+            display: grid;
+            grid-template-columns:1.05fr .95fr;
+            gap: 40px;
+            align-items: start
+        }
+
+        .panel-h {
+            font-size: 12px;
+            color: var(--cream);
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .panel-h .tag {
+            font-size: 7px;
+            color: var(--dim);
+            border: 3px solid var(--line);
+            padding: 6px 8px
+        }
+
+        .quest {
+            background: var(--panel);
+            padding: 26px;
+            --bxc: var(--line);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .quest ul {
+            list-style: none;
+            display: grid;
+            gap: 12px
+        }
+
+        .quest li {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            font-size: 18px;
+            color: #d9d6ec
+        }
+
+        .quest .box {
+            flex: none;
+            width: 22px;
+            height: 22px;
+            margin-top: 3px;
+            background: var(--bg);
+            border: 4px solid var(--green);
+            position: relative
+        }
+
+        .quest .box::after {
+            content: "";
+            position: absolute;
+            inset: 3px;
+            background: var(--green)
+        }
+
+        .quest .src {
+            margin-top: 20px;
+            font-family: 'Press Start 2P';
+            font-size: 7px;
+            color: var(--dim);
+            text-transform: uppercase;
+            line-height: 2
+        }
+
+        .inv {
+            background: var(--panel);
+            padding: 26px;
+            --bxc: var(--line);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .inv-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 13px 0;
+            border-bottom: 4px dotted var(--line)
+        }
+
+        .inv-row:last-child {
+            border-bottom: 0
+        }
+
+        .slot {
+            flex: none;
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            font-family: 'Press Start 2P';
+            font-size: 10px;
+            background: var(--bg);
+            --bxc: var(--line2);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .inv-row .nm {
+            font-size: 19px;
+            color: var(--ink)
+        }
+
+        .inv-row .rl {
+            margin-left: auto;
+            font-family: 'Press Start 2P';
+            font-size: 7px;
+            color: var(--dim);
+            text-transform: uppercase;
+            text-align: right
+        }
+
+        .r-common {
+            color: #b9b6d4
+        }
+
+        .r-rare {
+            color: var(--purple)
+        }
+
+        .r-epic {
+            color: var(--ember2)
+        }
+
+        .r-legend {
+            color: var(--gold)
+        }
+
+        .roadmap {
+            margin-top: 40px;
+            background: var(--panel);
+            padding: 26px;
+            --bxc: var(--line);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .roadmap ul {
+            list-style: none;
+            display: grid;
+            gap: 12px
+        }
+
+        .roadmap li {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            font-size: 18px;
+            color: var(--muted)
+        }
+
+        .roadmap .box {
+            flex: none;
+            width: 22px;
+            height: 22px;
+            margin-top: 3px;
+            border: 4px dashed var(--line2)
+        }
+
+        .roadmap .src {
+            margin-top: 18px;
+            font-size: 15px;
+            color: var(--dim)
+        }
+
+        .term {
+            margin-top: 56px;
+            background: #07080f;
+            --bxc: var(--line2);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .term-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 18px;
+            border-bottom: 4px solid var(--line);
+            font-family: 'Press Start 2P';
+            font-size: 8px;
+            color: var(--dim);
+            text-transform: uppercase
+        }
+
+        .term-bar .sq {
+            width: 12px;
+            height: 12px
+        }
+
+        .term-body {
+            padding: 22px 24px;
+            font-size: 19px;
+            line-height: 2;
+            overflow-x: auto
+        }
+
+        .term-body .ln {
+            white-space: nowrap
+        }
+
+        .term-body .p {
+            color: var(--green)
+        }
+
+        .term-body .c {
+            color: var(--ink)
+        }
+
+        .term-body .o {
+            color: var(--dim)
+        }
+
+        .term-copy {
+            margin-left: auto;
+            background: none;
+            border: 3px solid var(--line2);
+            color: var(--muted);
+            font-family: 'Press Start 2P';
+            font-size: 7px;
+            padding: 8px 10px;
+            cursor: pointer;
+            text-transform: uppercase
+        }
+
+        .term-copy:hover {
+            color: var(--gold);
+            border-color: var(--gold)
+        }
+
+        .gh-cta {
+            margin-top: 56px;
+            display: grid;
+            grid-template-columns:1fr 300px;
+            gap: 0;
+            background: var(--panel);
+            overflow: hidden;
+            --bxc: #8a2318;
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .gh-txt {
+            padding: 36px 38px
+        }
+
+        .gh-txt h3 {
+            font-size: 15px;
+            color: var(--cream);
+            margin-bottom: 16px;
+            line-height: 1.7
+        }
+
+        .gh-txt p {
+            color: var(--muted);
+            font-size: 18px;
+            margin-bottom: 26px;
+            max-width: 560px
+        }
+
+        .gh-txt .fine {
+            font-size: 15px;
+            color: var(--dim);
+            margin-top: 20px;
+            margin-bottom: 0
+        }
+
+        .gh-art {
+            position: relative;
+            background: #0d0f1e;
+            border-left: 4px solid var(--line)
+        }
+
+        .gh-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        /* gallery */
+        #gallery {
+            background: var(--bg2)
+        }
+
+        .gal {
+            display: grid;
+            grid-template-columns:repeat(3, 1fr);
+            gap: 26px
+        }
+
+        .gal figure {
+            background: var(--panel);
+            padding: 12px;
+            cursor: pointer;
+            --bxc: var(--line);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc);
+            transition: transform .12s steps(3)
+        }
+
+        .gal figure:hover {
+            transform: translateY(-5px);
+            --bxc: var(--purple)
+        }
+
+        .gal figure.wide {
+            grid-column: span 2
+        }
+
+        .gal .im {
+            overflow: hidden;
+            position: relative;
+            height: 220px
+        }
+
+        .gal figure.wide .im {
+            height: 260px
+        }
+
+        .gal img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .gal .tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-family: 'Press Start 2P';
+            font-size: 7px;
+            background: rgba(8, 9, 16, .9);
+            padding: 7px 9px;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .gal .tag.anim {
+            color: var(--green)
+        }
+
+        .gal .tag.concept {
+            color: var(--purple)
+        }
+
+        .gal figcaption {
+            font-family: 'Press Start 2P';
+            font-size: 8px;
+            color: var(--muted);
+            padding: 14px 4px 4px;
+            line-height: 1.9;
+            text-transform: uppercase
+        }
+
+        /* lightbox */
+        dialog.lb {
+            border: 0;
+            padding: 0;
+            background: transparent;
+            max-width: min(1060px, 94vw);
+            width: 100%
+        }
+
+        dialog.lb::backdrop {
+            background: rgba(5, 6, 12, .92)
+        }
+
+        .lb-in {
+            background: var(--panel);
+            padding: 16px;
+            --bxc: var(--line2);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .lb-in img {
+            width: 100%;
+            max-height: 72vh;
+            object-fit: contain;
+            background: #07080f
+        }
+
+        .lb-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 4px 4px
+        }
+
+        .lb-cap {
+            font-family: 'Press Start 2P';
+            font-size: 9px;
+            color: var(--muted);
+            line-height: 1.9;
+            text-transform: uppercase;
+            flex: 1
+        }
+
+        .lb-nav {
+            display: flex;
+            gap: 12px
+        }
+
+        .lb-nav button, .lb-x {
+            background: var(--panel2);
+            border: 0;
+            color: var(--ink);
+            font-family: 'Press Start 2P';
+            font-size: 11px;
+            padding: 12px 14px;
+            cursor: pointer;
+            --bxc: var(--line2);
+            box-shadow: 0 -4px 0 0 var(--bxc), 0 4px 0 0 var(--bxc), -4px 0 0 0 var(--bxc), 4px 0 0 0 var(--bxc)
+        }
+
+        .lb-nav button:hover, .lb-x:hover {
+            color: var(--gold)
+        }
+
+        /* footer */
+        footer {
+            background: #07080f;
+            border-top: 4px solid var(--line);
+            padding: 70px 0 40px;
+            position: relative
+        }
+
+        .foot-title {
+            font-size: clamp(18px, 3.4vw, 30px);
+            color: var(--cream);
+            text-shadow: 4px 4px 0 var(--violet);
+            margin-bottom: 26px;
+            letter-spacing: 2px
+        }
+
+        .foot-grid {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between
+        }
+
+        .foot-grid p {
+            color: var(--muted);
+            font-size: 17px;
+            max-width: 560px
+        }
+
+        .foot-grid .fine {
+            color: var(--dim);
+            font-size: 15px;
+            margin-top: 14px
+        }
+
+        .foot-links {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap
+        }
+
+        .foot-cat {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 44px;
+            color: var(--dim);
+            font-size: 16px
+        }
+
+        .foot-cat img {
+            width: 40px;
+            height: 40px;
+            cursor: pointer
+        }
+
+        .purr {
+            position: relative;
+            display: inline-block
+        }
+
+        .purr-bubble {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--cream);
+            color: #1a1408;
+            font-family: 'Press Start 2P';
+            font-size: 9px;
+            padding: 10px 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .15s steps(2);
+            box-shadow: 4px 4px 0 rgba(0, 0, 0, .5)
+        }
+
+        .purr-bubble.show {
+            opacity: 1
+        }
+
+        /* reveal */
+        .js .reveal {
+            opacity: 0;
+            transform: translateY(26px)
+        }
+
+        .js .reveal.in {
+            opacity: 1;
+            transform: none;
+            transition: opacity .5s steps(6), transform .5s steps(6)
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important
+            }
+
+            html {
+                scroll-behavior: auto
+            }
+
+            .js .reveal {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        /* responsive */
+        @media (max-width: 1024px) {
+            .story-grid, .dev-cols, .balance {
+                grid-template-columns:1fr
+            }
+
+            .char-grid {
+                grid-template-columns:repeat(2, 1fr)
+            }
+
+            .king-grid {
+                grid-template-columns:repeat(2, 1fr)
+            }
+
+            .gal {
+                grid-template-columns:repeat(2, 1fr)
+            }
+
+            .gh-cta {
+                grid-template-columns:1fr
+            }
+
+            .gh-art {
+                border-left: 0;
+                border-top: 4px solid var(--line);
+                max-height: 300px
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                font-size: 18px
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 72px;
+                left: 0;
+                right: 0;
+                background: rgba(10, 12, 22, .98);
+                border-bottom: 4px solid var(--line);
+                flex-direction: column;
+                align-items: stretch;
+                padding: 18px 24px;
+                gap: 8px
+            }
+
+            .nav-links.open {
+                display: flex
+            }
+
+            .nav-links a {
+                padding: 14px 10px;
+                font-size: 10px
+            }
+
+            .nav-links a.active {
+                box-shadow: none;
+                color: var(--gold)
+            }
+
+            .nav .btn {
+                margin-left: 0;
+                margin-top: 8px;
+                justify-content: center
+            }
+
+            .burger {
+                display: block
+            }
+
+            section {
+                padding: 72px 0
+            }
+
+            .hero {
+                padding: 110px 0 90px
+            }
+
+            .vn-face {
+                width: 92px
+            }
+
+            .vn-face img {
+                width: 80px;
+                height: 80px
+            }
+
+            .demo-ui {
+                min-height: 430px;
+                padding: 16px
+            }
+
+            .demo-choices .btn {
+                font-size: 8px;
+                padding: 12px 12px
+            }
+        }
+
+        @media (max-width: 560px) {
+            .char-grid, .king-grid, .gal, .balance-mini {
+                grid-template-columns:1fr
+            }
+
+            .gal figure.wide {
+                grid-column: span 1
+            }
+
+            .hero h1 {
+                text-shadow: 3px 3px 0 var(--violet), 6px 6px 0 rgba(255, 77, 61, .35)
+            }
+
+            .hero-cta .btn {
+                width: 100%;
+                justify-content: center
+            }
+
+            .vn-text {
+                font-size: 18px
+            }
+
+            .strip figure {
+                width: 160px
+            }
+
+            .strip img {
+                height: 190px
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <nav class="nav">
+        <a class="logo" href="#top" aria-label="Перерождение — наверх">
+            <span class="purr"><img src="{{A:cat_avatar.png}}" alt="Черныш" id="navCat"><span class="purr-bubble"
+                                                                                              id="navPurr">Хр… Хр!</span></span>
+            <span class="logo-t">REGENERATION<small>перерождение</small></span>
+        </a>
+        <button class="burger" id="burger" aria-label="Меню" aria-expanded="false">☰</button>
+        <div class="nav-links" id="navLinks">
+            <a href="#story">Сюжет</a>
+            <a href="#world">Мир</a>
+            <a href="#characters">Герои</a>
+            <a href="#dev">Разработка</a>
+            <a href="#gallery">Галерея</a>
+            <a class="btn btn-ember" href="https://github.com/ZYOZI/regeneration-game" target="_blank" rel="noopener">GitHub
+                ↗</a>
+        </div>
+    </nav>
+</header>
+
+<section class="hero" id="top">
+    <div class="hero-bg"><img src="{{A:hero.gif}}" data-poster="{{A:hero_poster.jpg}}" alt="" aria-hidden="true"></div>
+    <div class="wrap">
+        <span class="badge"><span class="dot"></span>Прототип в активной разработке</span>
+        <h1>ПЕРЕРОЖДЕНИЕ</h1>
+        <div class="hero-sub">REGENERATION · ВИЗУАЛЬНАЯ НОВЕЛЛА → 2D RPG</div>
+        <p class="hero-lead">История о втором шансе: парень из современного мира получает новую жизнь — и новое имя. <b>Рэйзор</b>
+            проходит путь от ученика Тени до воина, а игрок решает, кем он станет.</p>
+        <div class="hero-cta">
+            <a class="btn btn-violet" href="#dev">▶ Журнал разработки</a>
+            <a class="btn btn-ghost" href="https://github.com/ZYOZI/regeneration-game" target="_blank" rel="noopener">Код
+                на GitHub ↗</a>
+        </div>
+        <div class="hero-chips">
+            <span class="chip"><b>1</b> герой</span>
+            <span class="chip"><b>2</b> мира</span>
+            <span class="chip"><b>7</b> возрождений</span>
+            <span class="chip">тёмное фэнтези</span>
+            <span class="chip">Java · LibGDX</span>
+        </div>
+        <div class="vnbox" aria-live="polite">
+            <div class="vn-main">
+                <div class="vn-name">Рассказчик</div>
+                <div class="vn-text"><span id="heroType"></span><span class="cursor" aria-hidden="true"></span></div>
+                <span class="vn-next" aria-hidden="true">▼</span>
+            </div>
+            <div class="vn-face"><img src="{{A:cat_avatar.png}}" alt="Черныш — чёрный кот"></div>
+        </div>
+    </div>
+    <div class="scroll-hint">▼ листай вниз ▼</div>
+</section>
+
+<section id="story">
+    <div class="wrap">
+        <div class="sec-head reveal">
+            <div class="kicker">§ 01 · Сюжет</div>
+            <h2>ОДНА ЖИЗНЬ. ВТОРОЙ ШАНС.</h2>
+            <p class="sec-lead">«Перерождение» начинается как визуальная новелла с мета-рассказчиком, который обращается
+                напрямую к игроку. Их жизни — на твоей совести.</p>
+        </div>
+        <div class="story-grid">
+            <div class="story-txt reveal">
+                <p><b>Рэй</b> — парень из современного мира с непростым прошлым. Однажды он встречает странного деда с
+                    неподъёмной сумкой — и делает выбор, который меняет всё.</p>
+                <p>Очнувшись в ином мире, полумёртвый в поле, он получает новое имя — <b>Рэйзор</b>. Стражники Генри и
+                    Филипп доставляют его в замок <b>короля Джеральда I</b>, который, кажется, знает о нём всё.</p>
+                <p>Впереди — обучение у двух наставников: громкого мечника <b>Худгора</b> и хранительницы оранжереи <b>Акириэль</b>.
+                    А по ночам приходит <b>Король Демонов</b> и шепчет, что любовь — это слабость.</p>
+                <ul class="feat">
+                    <li><span class="ic">?</span><span><b>Выборы, от которых зависят жизни.</b> Рассказчик даёт лишь один совет за прохождение — потрать его мудро.</span>
+                    </li>
+                    <li><span class="ic">↻</span><span><b>Несколько прохождений.</b> История закончилась? Ты хочешь поступить по-другому? Не каждому дан шанс изменить свою жизнь.</span>
+                    </li>
+                    <li><span class="ic">7</span><span><b>Цветок Семи Возрождений.</b> Воскрешает умершего — но лишь в течение 7 минут 7 секунд после смерти.</span>
+                    </li>
+                    <li><span class="ic">!</span><span><b>Тёмное фэнтези без прикрас.</b> Жёсткий мир, живые диалоги и взрослые темы.</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="reveal">
+                <figure class="frame">
+                    <img src="{{A:shot_greenhouse.png}}"
+                         alt="Сцена новеллы: оранжерея Акириэль, диалог с портретом персонажа">
+                    <figcaption>Сцена из новеллы · оранжерея Акириэль · side-view диалог</figcaption>
+                </figure>
+                <blockquote class="quote">«Не каждому дан шанс изменить свою жизнь. <em>Цени это.</em>»<span
+                        class="src">— Рассказчик · повторное прохождение</span></blockquote>
+            </div>
+        </div>
+
+        <div class="demo reveal">
+            <div class="demo-stage">
+                <img src="{{A:corridor.gif}}" data-poster="{{A:corridor_poster.jpg}}" alt="" aria-hidden="true">
+                <span class="demo-tag">▶Playable · пролог новеллы</span>
+                <div class="demo-ui">
+                    <div class="demo-choices" id="demoChoices" hidden></div>
+                    <div class="vnbox" id="demoBox" role="button" tabindex="0" aria-label="Продолжить диалог">
+                        <div class="vn-main">
+                            <div class="vn-name">Рассказчик</div>
+                            <div class="vn-text"><span id="demoText"></span><span class="cursor"
+                                                                                  aria-hidden="true"></span></div>
+                            <span class="vn-next" aria-hidden="true">▼</span>
+                        </div>
+                        <div class="vn-face"><img src="{{A:cat_avatar.png}}" alt="Черныш"></div>
+                    </div>
+                    <div class="demo-hint" id="demoHint">клик по окну — дальше · текст из сценария новеллы</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="world">
+    <div class="wrap">
+        <div class="sec-head reveal">
+            <div class="kicker">§ 02 · Мир</div>
+            <h2>ПЯТЬ ДЕРЖАВ И ОДИН ОСТРОВ</h2>
+            <p class="sec-lead">Мир новеллы прорисован вручную — от первого наброска до пиксельной карты. Королевства,
+                империи и племена, между которыми предстоит пройти герою.</p>
+        </div>
+        <div class="reveal">
+            <div class="map-tabs" role="tablist" aria-label="Версии карты">
+                <button class="btn on" id="tabPixel" role="tab" aria-selected="true">Пиксель-арт</button>
+                <button class="btn" id="tabHand" role="tab" aria-selected="false">Оригинальный набросок</button>
+            </div>
+            <div class="map-view">
+                <figure class="frame" id="mapPixel"><img src="{{A:map_pixel.png}}"
+                                                         alt="Пиксельная карта мира новеллы с метками локаций">
+                    <figcaption>Пиксельная версия карты · метки локаций</figcaption>
+                </figure>
+                <figure class="frame" id="mapHand" hidden><img src="{{A:map_hand.png}}"
+                                                               alt="Рисованная карта мира: королевства Бергхейм, Эрден, Дупрейт, союз племён Улоабард, империя Рюдзин и остров Эвиафул">
+                    <figcaption>Оригинальный набросок из описания мира · 2024</figcaption>
+                </figure>
+            </div>
+        </div>
+        <div class="king-grid">
+            <div class="king reveal"><h3><span class="swatch" style="background:#b9b9c4"></span>Королевство Бергхейм
+            </h3>
+                <p>Стругейт · Ильстед · Фьелл · Игрихт</p></div>
+            <div class="king reveal"><h3><span class="swatch" style="background:#79c96a"></span>Королевство Эрден</h3>
+                <p>Древиль · Рикстэд · Бреорон · Блаевер · Арендэлл</p></div>
+            <div class="king reveal"><h3><span class="swatch" style="background:#e8d9a8"></span>Королевство Дупрейт</h3>
+                <p>Шихара · Итреим · Аифрет</p></div>
+            <div class="king reveal"><h3><span class="swatch" style="background:#d9a066"></span>Союз племён Улоабард
+            </h3>
+                <p>Уло · Даго · Боро</p></div>
+            <div class="king reveal"><h3><span class="swatch" style="background:#8fd06a"></span>Империя Рюдзин</h3>
+                <p>Рюдзин-ни-рэй-о-суру · Хокуфу · Сеншира · Тера · Сэирэй-Сэн</p></div>
+            <div class="king reveal"><h3><span class="swatch" style="background:#8a8a96"></span>Остров Эвиафул</h3>
+                <p>Таинственная башня на отшибе карты</p></div>
+        </div>
+        <div class="balance">
+            <div class="balance-art reveal">
+                <figure class="frame"><img src="{{A:shadow_light.png}}"
+                                           alt="Концепт-арт «Тень и Свет»: лицо, разделённое на светлую и тёмную половины">
+                    <figcaption>«Тень и Свет» · концепт-арт мира</figcaption>
+                </figure>
+            </div>
+            <div class="balance-side">
+                <div class="balance-txt reveal">
+                    <h3>РАВНОВЕСИЕ</h3>
+                    <p>Тень и Свет, божество баланса и его мастера — образы, вокруг которых строится мифология мира.
+                        Герой прототипа проходит путь <b>«от ученика Тени до воина»</b> — и этот путь начинается с
+                        выбора.</p>
+                </div>
+                <div class="balance-mini">
+                    <figure class="frame reveal"><img src="{{A:balance_god.png}}"
+                                                      alt="Концепт-арт: божество баланса в белом капюшоне">
+                        <figcaption>Божество баланса</figcaption>
+                    </figure>
+                    <figure class="frame reveal"><img src="{{A:balance_masters.png}}"
+                                                      alt="Концепт-арт: мастера баланса между светлым и тёмным деревьями">
+                        <figcaption>Мастера баланса</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="characters">
+    <div class="wrap">
+        <div class="sec-head reveal">
+            <div class="kicker">§ 03 · Герои</div>
+            <h2>КТО ЕСТЬ КТО</h2>
+            <p class="sec-lead">Персонажи новеллы и прототипа — от кота с фиолетовыми глазами до короля, который знает о
+                тебе всё.</p>
+        </div>
+        <div class="char-grid">
+            <article class="char reveal">
+                <div class="char-img"><img src="{{A:razor.png}}"
+                                           alt="Рэйзор — рыжеволосый мечник в тёмно-красном плаще"><span
+                        class="char-role">Герой</span></div>
+                <div class="char-body"><h3>РЭЙ «РЭЙЗОР»</h3>
+                    <p>Парень из современного мира с непростым прошлым. В ином мире становится Рэйзором — учеником Тени
+                        и будущим воином. Сарказм — его броня.</p>
+                    <div class="q">«Ну что ж… Давайте поиграем…»</div>
+                </div>
+            </article>
+            <article class="char reveal">
+                <div class="char-img center"><img src="{{A:cat_avatar.png}}"
+                                                  alt="Черныш — чёрный кот с фиолетовыми глазами"><span
+                        class="char-role">Спутник</span></div>
+                <div class="char-body"><h3>ЧЕРНЫШ</h3>
+                    <p>Чёрный кот с фиолетовыми глазами. Друг Рэя с самого детства — и, кажется, далеко не просто кот.
+                        Всегда рядом.</p>
+                    <div class="q">«Хр… Хр!»</div>
+                </div>
+            </article>
+            <article class="char reveal">
+                <div class="char-img"><img src="{{A:hudgor.png}}" alt="Худгор — седой воин в латах с мечом"><span
+                        class="char-role">Наставник</span></div>
+                <div class="char-body"><h3>ХУДГОР</h3>
+                    <p>Наставник по оружию. Громкий, неугомонный, будит криком и учит воевать. «КРАСАВЧИК!» — его
+                        любимая оценка.</p>
+                    <div class="q">«Я ТВОЙ НАСТАВНИК! ЗВАТЬ ХУДГОР!»</div>
+                </div>
+            </article>
+            <article class="char reveal">
+                <div class="char-img"><img src="{{A:aki_face.png}}"
+                                           alt="Акириэль — зеленоволосая наставница магии"><span class="char-role">Наставница</span>
+                </div>
+                <div class="char-body"><h3>АКИРИЭЛЬ «АКИ»</h3>
+                    <p>Наставница по магии. Собрала королевскую коллекцию растений — включая Цветок Семи Возрождений.
+                        Улыбается даже когда оплетает тебя лозами.</p>
+                    <div class="q">«Ха-ха-ха! Ла-адно. Как скажете, Господин Рэйзор.»</div>
+                </div>
+            </article>
+            <article class="char reveal">
+                <div class="char-img"><img src="{{A:king_doors.png}}"
+                                           alt="Зал с огромными дверями короля и двумя фигурами"><span
+                        class="char-role">Король</span></div>
+                <div class="char-body"><h3>ДЖЕРАЛЬД I</h3>
+                    <p>Король, по приказу которого Рэйзора привели в замок. Знает о герое всё — и обещает помочь, чем
+                        сможет. А впереди у Рэйзора тяжёлая судьба.</p>
+                    <div class="q">«Я все про тебя знаю, Рэйзор.»</div>
+                </div>
+            </article>
+            <article class="char reveal">
+                <div class="char-img"><img src="{{A:demon_king.png}}"
+                                           alt="Король Демонов — тёмная фигура с короной и крыльями на фоне красной луны"><span
+                        class="char-role">Угроза</span></div>
+                <div class="char-body"><h3>КОРОЛЬ ДЕМОНОВ</h3>
+                    <p>Главная угроза истории. Приходит в кошмарах, смеётся и уверяет, что любовь — это слабость. «Я
+                        тебя нашёл» — звучит даже во сне.</p>
+                    <div class="q">«Ха-ха-ха! Рэйзор, любовь – это слабость…»</div>
+                </div>
+            </article>
+        </div>
+        <div class="also reveal"><b>Также в истории:</b> Джей — друг Рэя из современного мира, у которого дома цветёт
+            сакура; Генри и Филипп — стражники с очень разным чувством юмора; таинственный Дед с сумкой, в которой явно
+            не картошка.
+        </div>
+        <div class="concepts reveal">
+            <h3>КОНЦЕПТ-АРТ: ПОИСК ОБРАЗОВ</h3>
+            <p class="note">Рабочие концепты из папки проекта. Часть образов ещё в поиске — имена и роли появятся по
+                мере работы над сценарием.</p>
+            <div class="strip">
+                <figure><img src="{{A:ambicia.png}}" alt="Концепт-арт: Амвиция — эльфийка в обрамлении роз">
+                    <figcaption>Амвиция · концепт</figcaption>
+                </figure>
+                <figure><img src="{{A:beltem.png}}" alt="Концепт-арт: Бельтем — рогатый тёмный эльф">
+                    <figcaption>Бельтем · концепт</figcaption>
+                </figure>
+                <figure><img src="{{A:concept_winged.png}}"
+                             alt="Безымянный концепт: женщина в тёмном платье с крыльями">
+                    <figcaption>Безымянный концепт I</figcaption>
+                </figure>
+                <figure><img src="{{A:concept_king.png}}" alt="Безымянный концепт: юный король в серебряных доспехах">
+                    <figcaption>Безымянный концепт II</figcaption>
+                </figure>
+                <figure><img src="{{A:concept_knight.png}}" alt="Безымянный концепт: рыцарь с серебряными волосами">
+                    <figcaption>Безымянный концепт III</figcaption>
+                </figure>
+                <figure><img src="{{A:concept_coat.png}}"
+                             alt="Безымянный концепт: мужчина в плаще из современного мира">
+                    <figcaption>Безымянный концепт IV</figcaption>
+                </figure>
+                <figure><img src="{{A:concept_pirate.png}}" alt="Безымянный концепт: пиратка со шпагой">
+                    <figcaption>Безымянный концепт V</figcaption>
+                </figure>
+                <figure><img src="{{A:concept_armor.png}}" alt="Безымянный концепт: воительница в чёрных доспехах">
+                    <figcaption>Безымянный концепт VI</figcaption>
+                </figure>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="dev">
+    <div class="wrap">
+        <div class="sec-head reveal">
+            <div class="kicker">§ 04 · Разработка</div>
+            <h2>ИЗ НОВЕЛЛЫ — В ИГРУ</h2>
+            <p class="sec-lead">По мотивам новеллы собирается прототип <b>2D top-down RPG на Java и LibGDX</b>: герой
+                Рэйзор проходит путь от ученика Тени до воина. Код открыт на GitHub.</p>
+        </div>
+        <div class="status-banner reveal">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="ps">СТАТУС: АКТИВНАЯ РАЗРАБОТКА</span>
+            <p>Прототип уже умеет больше, чем кажется: карта, анимации, диалоги, бои и сохранения. Ниже — что готово и
+                что дальше.</p>
+            <a class="btn btn-ember" href="https://github.com/ZYOZI/regeneration-game" target="_blank" rel="noopener">Открыть
+                репозиторий ↗</a>
+        </div>
+
+        <div class="timeline">
+            <div class="tl reveal">
+                <div class="tl-date">Апрель 2024</div>
+                <h3>МИР НА БУМАГЕ</h3>
+                <p>Появляется описание мира: рисованная карта пяти держав, острова и башни. Первые концепты персонажей и
+                    мифологии Тени и Света.</p>
+            </div>
+            <div class="tl reveal">
+                <div class="tl-date">Сентябрь 2026</div>
+                <h3>СЦЕНАРИЙ НОВЕЛЛЫ</h3>
+                <p>Сценарий первых серий: пролог рассказчика, глава «Рэй», перенос в иной мир, замок, наставники и
+                    кошмары Короля Демонов. Ветвления, выборы и повторные прохождения.</p>
+            </div>
+            <div class="tl reveal">
+                <div class="tl-date">16 декабря 2026</div>
+                <h3>FIRST COMMIT</h3>
+                <p>Прототип игры выложен на GitHub: <code>Java 17</code> + <code>LibGDX 1.14</code>, сборка Gradle.
+                    Игровой цикл, камера и ввод уже на месте.</p>
+            </div>
+            <div class="tl reveal">
+                <div class="tl-date">17 декабря 2026</div>
+                <h3>ПЕРВЫЕ КАДРЫ</h3>
+                <p>Первые скриншоты: титульный экран, side-view диалоги с портретами, оранжерея, темница, тренировочное
+                    поле и коридоры замка.</p>
+            </div>
+            <div class="tl now reveal">
+                <div class="tl-date">Сейчас</div>
+                <h3>ПРОТОТИП РАСТЁТ</h3>
+                <p>Боевая система, коллизии и сохранения готовы. Следующий уровень — перенос сцен новеллы в играбельный
+                    мир.</p>
+            </div>
+        </div>
+
+        <div class="dev-cols">
+            <div class="quest reveal">
+                <div class="panel-h">ЖУРНАЛ ЗАДАЧ <span class="tag">из README</span></div>
+                <ul>
+                    <li><span class="box" aria-hidden="true"></span>Игровой цикл, камера, ввод — WASD + дэш на Shift
+                    </li>
+                    <li><span class="box" aria-hidden="true"></span>Спрайт героя: SpriteBatch, Nearest-фильтр, flip по
+                        направлению
+                    </li>
+                    <li><span class="box" aria-hidden="true"></span>Idle-анимация «дыхание» и тень с alpha-blending</li>
+                    <li><span class="box" aria-hidden="true"></span>Тайловая карта мира через Tiled (TMX)</li>
+                    <li><span class="box" aria-hidden="true"></span>Анимация ходьбы в 4 направлениях</li>
+                    <li><span class="box" aria-hidden="true"></span>Коллизии с объектами карты</li>
+                    <li><span class="box" aria-hidden="true"></span>Side-view диалоги с NPC</li>
+                    <li><span class="box" aria-hidden="true"></span>Боевая система: FSM, HP, навыки</li>
+                    <li><span class="box" aria-hidden="true"></span>Сохранение прогресса (JSON)</li>
+                </ul>
+                <div class="src">✓ 9/9 задач прототипа · источник: README репозитория</div>
+            </div>
+            <div>
+                <div class="inv reveal">
+                    <div class="panel-h">ИНВЕНТАРЬ РАЗРАБОТЧИКА <span class="tag">стек</span></div>
+                    <div class="inv-row"><span class="slot r-legend">JV</span><span class="nm">Java 17</span><span
+                            class="rl r-legend">язык</span></div>
+                    <div class="inv-row"><span class="slot r-epic">GX</span><span class="nm">LibGDX 1.14</span><span
+                            class="rl r-epic">движок</span></div>
+                    <div class="inv-row"><span class="slot r-rare">GR</span><span class="nm">Gradle</span><span
+                            class="rl r-rare">сборка</span></div>
+                    <div class="inv-row"><span class="slot r-rare">TL</span><span class="nm">Tiled · TMX</span><span
+                            class="rl r-rare">карты</span></div>
+                    <div class="inv-row"><span class="slot r-epic">PX</span><span
+                            class="nm">Пиксель-арт + AI-спрайты</span><span class="rl r-epic">графика</span></div>
+                    <div class="inv-row"><span class="slot r-common">JS</span><span class="nm">JSON</span><span
+                            class="rl r-common">сохранения</span></div>
+                </div>
+                <div class="roadmap reveal">
+                    <div class="panel-h">СЛЕДУЮЩИЕ УРОВНИ <span class="tag">черновик</span></div>
+                    <ul>
+                        <li><span class="box" aria-hidden="true"></span>Перенос сцен и диалогов новеллы в игру</li>
+                        <li><span class="box" aria-hidden="true"></span>Выборы и ветвление сюжета</li>
+                        <li><span class="box" aria-hidden="true"></span>Квесты, инвентарь и предметы</li>
+                        <li><span class="box" aria-hidden="true"></span>Звук и музыка</li>
+                    </ul>
+                    <p class="src">Черновик плана — не обещание. Следите за коммитами на GitHub.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="term reveal">
+            <div class="term-bar"><span class="sq" style="background:var(--ember)"></span><span class="sq"
+                                                                                                style="background:var(--gold)"></span><span
+                    class="sq" style="background:var(--green)"></span>&nbsp;запуск прототипа
+                <button class="term-copy" id="copyCmd">копировать</button>
+            </div>
+            <div class="term-body" id="termBody">
+                <div class="ln"><span class="p">$</span> <span class="c">git clone https://github.com/ZYOZI/regeneration-game.git</span>
+                </div>
+                <div class="ln"><span class="p">$</span> <span class="c">cd regeneration-game</span></div>
+                <div class="ln"><span class="p">$</span> <span class="c">./gradlew lwjgl3:run</span></div>
+                <div class="ln"><span class="o">&gt; нужен JDK 17 · окно игры откроется через LWJGL3</span></div>
+            </div>
+        </div>
+
+        <div class="gh-cta reveal">
+            <div class="gh-txt">
+                <h3>КОД ОТКРЫТ ДЛЯ ОЗНАКОМЛЕНИЯ</h3>
+                <p>Первый коммит — 16 декабря 2026. Смотри, как новелла превращается в игру: коммиты, исходники и README
+                    с актуальным статусом прототипа.</p>
+                <a class="btn btn-ember" href="https://github.com/ZYOZI/regeneration-game" target="_blank"
+                   rel="noopener">github.com/ZYOZI/regeneration-game ↗</a>
+                <p class="fine">© 2026 Владимир Золотов. Все права защищены. Коммерческое использование запрещено.</p>
+            </div>
+            <div class="gh-art"><img src="{{A:demon_king.png}}" alt="Король Демонов на фоне красной луны"></div>
+        </div>
+    </div>
+</section>
+
+<section id="gallery">
+    <div class="wrap">
+        <div class="sec-head reveal">
+            <div class="kicker">§ 05 · Галерея</div>
+            <h2>КАДРЫ ИЗ РАЗРАБОТКИ</h2>
+            <p class="sec-lead">Экраны новеллы, анимированные локации и концепт-арт — всё из рабочей папки проекта.
+                Кликни, чтобы рассмотреть.</p>
+        </div>
+        <div class="gal" id="gal">
+            <figure class="wide" data-cap="Титульный экран новеллы">
+                <div class="im"><img src="{{A:shot_title.png}}"
+                                     alt="Титульный экран REGENERATION с Королём Демонов"><span
+                        class="tag">Новелла</span></div>
+                <figcaption>Титульный экран · REGENERATION</figcaption>
+            </figure>
+            <figure data-cap="Оранжерея Акириэль · диалог">
+                <div class="im"><img src="{{A:shot_greenhouse.png}}" alt="Диалог в оранжерее"><span
+                        class="tag">Новелла</span></div>
+                <figcaption>Оранжерея Акириэль</figcaption>
+            </figure>
+            <figure data-cap="«Хр… Хр!» · Черныш доволен">
+                <div class="im"><img src="{{A:shot_bedroom.png}}" alt="Ночная спальня, кот Черныш мурлычет"><span
+                        class="tag">Новелла</span></div>
+                <figcaption>«Хр… Хр!»</figcaption>
+            </figure>
+            <figure data-cap="Тренировочное поле · «КРАСАВЧИК!»">
+                <div class="im"><img src="{{A:shot_training.png}}" alt="Рэйзор и Худгор на тренировочном поле"><span
+                        class="tag">Новелла</span></div>
+                <figcaption>Тренировочное поле</figcaption>
+            </figure>
+            <figure data-cap="Коридор замка · вечер">
+                <div class="im"><img src="{{A:shot_corridor.png}}" alt="Тёмный коридор замка с факелами"><span
+                        class="tag">Новелла</span></div>
+                <figcaption>Коридор замка</figcaption>
+            </figure>
+            <figure data-cap="Дом Джея · сакура у входа (анимация)">
+                <div class="im"><img src="{{A:jay.gif}}" data-poster="{{A:jay_poster.jpg}}"
+                                     alt="Анимация: дом Джея с сакурой"><span class="tag anim">Анимация</span></div>
+                <figcaption>Дом Джея · сакура</figcaption>
+            </figure>
+            <figure class="wide" data-cap="Тронный зал короля Джеральда I (анимация)">
+                <div class="im"><img src="{{A:throne.gif}}" data-poster="{{A:throne_poster.jpg}}"
+                                     alt="Анимация: тронный зал с красной дорожкой"><span
+                        class="tag anim">Анимация</span></div>
+                <figcaption>Тронный зал</figcaption>
+            </figure>
+            <figure data-cap="«Двери короля» · концепт-арт">
+                <div class="im"><img src="{{A:king_doors.png}}" alt="Концепт-арт: двери короля"><span
+                        class="tag concept">Концепт</span></div>
+                <figcaption>Двери короля</figcaption>
+            </figure>
+            <figure data-cap="Рэй и Черныш · концепт">
+                <div class="im"><img src="{{A:boy_cat.png}}" alt="Концепт: мальчик держит чёрного кота в ладонях"><span
+                        class="tag concept">Концепт</span></div>
+                <figcaption>Рэй и Черныш</figcaption>
+            </figure>
+            <figure data-cap="Король Демонов · концепт">
+                <div class="im"><img src="{{A:demon_king.png}}" alt="Концепт: Король Демонов"><span class="tag concept">Концепт</span>
+                </div>
+                <figcaption>Король Демонов</figcaption>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="wrap">
+        <div class="foot-title ps">REGENERATION</div>
+        <div class="foot-grid">
+            <div>
+                <p>«Перерождение» — визуальная новелла о втором шансе и 2D RPG по её мотивам. Прототип в активной
+                    разработке.</p>
+                <p class="fine">© 2026 Владимир Золотов. Все права защищены. Исходный код доступен для ознакомления,
+                    коммерческое использование запрещено.</p>
+                <p class="fine">Материалы лендинга: рабочая папка проекта и README репозитория.</p>
+            </div>
+            <div class="foot-links">
+                <a class="btn btn-ember" href="https://github.com/ZYOZI/regeneration-game" target="_blank"
+                   rel="noopener">GitHub ↗</a>
+                <a class="btn btn-ghost" href="#top">Наверх ↑</a>
+            </div>
+        </div>
+        <div class="foot-cat">
+            <span class="purr"><img src="{{A:cat_avatar.png}}" alt="Черныш" id="footCat"><span class="purr-bubble"
+                                                                                               id="footPurr">Хр… Хр!</span></span>
+            <span>Сделано из пикселей и упрямства. Черныш одобряет.</span>
+        </div>
+    </div>
+</footer>
+
+<dialog class="lb" id="lb" aria-label="Просмотр изображения">
+    <div class="lb-in">
+        <img id="lbImg" src="" alt="">
+        <div class="lb-bar">
+            <span class="lb-cap" id="lbCap"></span>
+            <div class="lb-nav">
+                <button id="lbPrev" aria-label="Предыдущее">◀</button>
+                <button id="lbNext" aria-label="Следующее">▶</button>
+                <button class="lb-x" id="lbX" aria-label="Закрыть">✕</button>
+            </div>
+        </div>
+    </div>
+</dialog>
+
+<script>
+    document.documentElement.classList.add('js');
+    var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* reduced motion: swap gifs to posters */
+    if (RM) document.querySelectorAll('img[data-poster]').forEach(function (im) {
+        im.src = im.dataset.poster;
+    });
+
+    /* nav */
+    var burger = document.getElementById('burger'), navLinks = document.getElementById('navLinks');
+    burger.addEventListener('click', function () {
+        var open = navLinks.classList.toggle('open');
+        burger.setAttribute('aria-expanded', open);
+        burger.textContent = open ? '✕' : '☰';
+    });
+    navLinks.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () {
+            navLinks.classList.remove('open');
+            burger.textContent = '☰';
+            burger.setAttribute('aria-expanded', 'false');
+        });
+    });
+
+    /* reveal on scroll */
+    if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) {
+                if (e.isIntersecting) {
+                    e.target.classList.add('in');
+                    io.unobserve(e.target);
+                }
+            });
+        }, {threshold: .12});
+        document.querySelectorAll('.reveal').forEach(function (el) {
+            io.observe(el);
+        });
+    } else {
+        document.querySelectorAll('.reveal').forEach(function (el) {
+            el.classList.add('in');
+        });
+    }
+
+    /* active nav link */
+    var secs = ['story', 'world', 'characters', 'dev', 'gallery'];
+    var navA = {};
+    navLinks.querySelectorAll('a[href^="#"]').forEach(function (a) {
+        navA[a.getAttribute('href').slice(1)] = a;
+    });
+    if ('IntersectionObserver' in window) {
+        var io2 = new IntersectionObserver(function (es) {
+            es.forEach(function (e) {
+                if (e.isIntersecting) {
+                    Object.values(navA).forEach(function (a) {
+                        a.classList.remove('active');
+                    });
+                    var a = navA[e.target.id];
+                    if (a) a.classList.add('active');
+                }
+            });
+        }, {rootMargin: '-40% 0px -55% 0px'});
+        secs.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) io2.observe(el);
+        });
+    }
+
+    /* typewriter */
+    function typewrite(el, text, speed, done) {
+        if (RM) {
+            el.textContent = text;
+            if (done) done();
+            return {
+                skip: function () {
+                }
+            };
+        }
+        var i = 0, t = setInterval(function () {
+            i++;
+            el.textContent = text.slice(0, i);
+            if (i >= text.length) {
+                clearInterval(t);
+                if (done) done();
+            }
+        }, speed);
+        return {
+            skip: function () {
+                clearInterval(t);
+                el.textContent = text;
+                if (done) done();
+            }
+        };
+    }
+
+    /* hero narrator loop */
+    var heroQuotes = [
+        'Здравствуй, путник! Я приветствую тебя в нашем скромном мире и в этой истории…',
+        'Отнесись к нашим людям с пониманием, ведь их жизни зависят от тебя…',
+        'Не каждому дан шанс изменить свою жизнь. Цени это.'
+    ];
+    var hq = 0, heroTyper = null;
+
+    function heroLoop() {
+        var el = document.getElementById('heroType');
+        heroTyper = typewrite(el, heroQuotes[hq], 34, function () {
+            setTimeout(function () {
+                hq = (hq + 1) % heroQuotes.length;
+                heroLoop();
+            }, 3600);
+        });
+    }
+
+    heroLoop();
+
+    /* playable prologue demo */
+    var DEMO = {
+        intro: [
+            'Здравствуй, путник!',
+            'Я приветствую тебя в нашем скромном мире и в этой истории…',
+            'Пожалуйста, отнесись к нашим людям с пониманием, ведь их жизни зависят от тебя…',
+            'Я могу дать тебе совет… Но… Только один.',
+            'Скажи мне, что для тебя важнее всего?'
+        ],
+        replayIntro: [
+            'И снова здравствуй, путник. Да, история закончилась. Но… Ты хочешь поступить по-другому…',
+            'В этот раз я не смогу дать тебе совета, прости… Надеюсь, ты меня поймёшь…',
+            'И всё же — что для тебя важнее всего?'
+        ],
+        answers: {
+            'Любовь': 'Хороший выбор. Любовь – вещь непредсказуемая… Ведь ты… Просто любишь и все… Или тебя любят и все…',
+            'Счастье': 'Своё счастье и счастье близких тебе людей — это дорогого стоит. Но счастье не может быть без несчастий, к сожалению.',
+            'Жизнь': 'Первоочередное право каждого существа – это право на жизнь. Не забывай об этом.',
+            'Деньги': 'Деньги решают все, не так ли? Но, путник, будь осторожен. Гоняясь за ними, ты можешь упустить что-то важное.'
+        },
+        outro: 'Удачи тебе, путник! И знай… Я всегда рядом.',
+        replayOutro: 'Удачи тебе и в этот раз, путник! Я всегда рядом.'
+    };
+    var dState = {seq: DEMO.intro, idx: 0, replay: false, phase: 'line', typer: null, finished: false};
+    var dText = document.getElementById('demoText'), dChoices = document.getElementById('demoChoices'),
+        dBox = document.getElementById('demoBox'), dHint = document.getElementById('demoHint');
+
+    function dShowLine(text, after) {
+        dChoices.hidden = true;
+        dState.typer = typewrite(dText, text, 26, after);
+    }
+
+    function dRenderChoices() {
+        dChoices.innerHTML = '';
+        Object.keys(DEMO.answers).forEach(function (k) {
+            var b = document.createElement('button');
+            b.className = 'btn';
+            b.textContent = k;
+            b.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                dState.phase = 'answer';
+                var ans = dState.replay ? DEMO.replayOutro : DEMO.answers[k];
+                dShowLine(ans, function () {
+                    dState.phase = 'end';
+                    dShowEnd();
+                });
+            });
+            dChoices.appendChild(b);
+        });
+        dChoices.hidden = false;
+    }
+
+    function dShowEnd() {
+        dChoices.innerHTML = '';
+        var b = document.createElement('button');
+        b.className = 'btn btn-violet';
+        b.textContent = '↻ Пройти ещё раз';
+        b.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            dState.replay = true;
+            dState.seq = DEMO.replayIntro;
+            dState.idx = 0;
+            dState.phase = 'line';
+            dHint.textContent = 'повторное прохождение · совет уже был дан';
+            dAdvance();
+        });
+        dChoices.appendChild(b);
+        dChoices.hidden = false;
+    }
+
+    function dAdvance() {
+        if (dState.phase === 'choice' || dState.phase === 'end') return;
+        if (dState.typer) {
+            dState.typer.skip();
+            dState.typer = null;
+            return;
+        }
+        if (dState.idx < dState.seq.length) {
+            var line = dState.seq[dState.idx++];
+            dShowLine(line, function () {
+                dState.typer = null;
+                if (dState.idx >= dState.seq.length) {
+                    dState.phase = 'choice';
+                    dRenderChoices();
+                }
+            });
+        }
+    }
+
+    dBox.addEventListener('click', dAdvance);
+    dBox.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            dAdvance();
+        }
+    });
+    dAdvance();
+
+    /* map tabs */
+    var tabPixel = document.getElementById('tabPixel'), tabHand = document.getElementById('tabHand');
+
+    function mapTab(pixel) {
+        document.getElementById('mapPixel').hidden = !pixel;
+        document.getElementById('mapHand').hidden = pixel;
+        tabPixel.classList.toggle('on', pixel);
+        tabPixel.setAttribute('aria-selected', pixel);
+        tabHand.classList.toggle('on', !pixel);
+        tabHand.setAttribute('aria-selected', !pixel);
+    }
+
+    tabPixel.addEventListener('click', function () {
+        mapTab(true);
+    });
+    tabHand.addEventListener('click', function () {
+        mapTab(false);
+    });
+
+    /* lightbox */
+    var gal = Array.prototype.slice.call(document.querySelectorAll('#gal figure'));
+    var lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'),
+        lbCap = document.getElementById('lbCap'), lbIdx = 0;
+
+    function lbOpen(i) {
+        lbIdx = (i + gal.length) % gal.length;
+        var f = gal[lbIdx], im = f.querySelector('img');
+        lbImg.src = im.src;
+        lbImg.alt = im.alt;
+        lbCap.textContent = f.dataset.cap + '  ·  ' + (lbIdx + 1) + '/' + gal.length;
+        if (!lb.open) lb.showModal();
+    }
+
+    gal.forEach(function (f, i) {
+        f.addEventListener('click', function () {
+            lbOpen(i);
+        });
+    });
+    document.getElementById('lbPrev').addEventListener('click', function () {
+        lbOpen(lbIdx - 1);
+    });
+    document.getElementById('lbNext').addEventListener('click', function () {
+        lbOpen(lbIdx + 1);
+    });
+    document.getElementById('lbX').addEventListener('click', function () {
+        lb.close();
+    });
+    lb.addEventListener('click', function (e) {
+        if (e.target === lb) lb.close();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (!lb.open) return;
+        if (e.key === 'ArrowLeft') lbOpen(lbIdx - 1);
+        if (e.key === 'ArrowRight') lbOpen(lbIdx + 1);
+    });
+
+    /* copy commands */
+    document.getElementById('copyCmd').addEventListener('click', function () {
+        var cmd = 'git clone https://github.com/ZYOZI/regeneration-game.git\ncd regeneration-game\n./gradlew lwjgl3:run';
+        var btn = this;
+
+        function ok() {
+            btn.textContent = 'скопировано ✓';
+            setTimeout(function () {
+                btn.textContent = 'копировать';
+            }, 1800);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmd).then(ok, ok);
+        } else {
+            var ta = document.createElement('textarea');
+            ta.value = cmd;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+            } catch (e) {
+            }
+            document.body.removeChild(ta);
+            ok();
+        }
+    });
+
+    /* cat easter egg */
+    function purr(catId, bubbleId) {
+        var cat = document.getElementById(catId), bub = document.getElementById(bubbleId);
+        if (!cat) return;
+        cat.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            bub.classList.add('show');
+            setTimeout(function () {
+                bub.classList.remove('show');
+            }, 1400);
+        });
+    }
+
+    purr('navCat', 'navPurr');
+    purr('footCat', 'footPurr');
+</script>
+</body>
+</html>
